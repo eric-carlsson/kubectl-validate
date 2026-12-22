@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io/fs"
+	"maps"
 
 	"k8s.io/apiextensions-apiserver/pkg/apis/apiextensions"
 	"k8s.io/apiextensions-apiserver/pkg/apiserver"
@@ -143,31 +144,23 @@ func (k *localCRDsClient) Paths() (map[string]openapi.GroupVersion, error) {
 
 			// Emulate APIServer behavior by injecting ObjectMeta & its Dependencies into CRD
 			sch.Properties["metadata"] = spec.Schema{
-				SchemaProps: spec.SchemaProps{
-					AllOf: []spec.Schema{
-						{
-							SchemaProps: spec.SchemaProps{
-								Ref: spec.MustCreateRef("#/components/schemas/io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta"),
-							},
-						},
+				AllOf: []spec.Schema{
+					{
+						Ref: spec.MustCreateRef("#/components/schemas/io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta"),
 					},
-					Default:     map[string]interface{}{},
-					Description: "Standard object metadata; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata.",
 				},
+				Default:     map[string]any{},
+				Description: "Standard object metadata; More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata.",
 			}
 			sch.Properties["apiVersion"] = spec.Schema{
-				SchemaProps: spec.SchemaProps{
-					Default:     "",
-					Description: "API version of the referent.",
-					Type:        spec.StringOrArray{"string"},
-				},
+				Default:     "",
+				Description: "API version of the referent.",
+				Type:        spec.StringOrArray{"string"},
 			}
 			sch.Properties["kind"] = spec.Schema{
-				SchemaProps: spec.SchemaProps{
-					Default:     "",
-					Description: "Kind of the referent. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
-					Type:        spec.StringOrArray{"string"},
-				},
+				Default:     "",
+				Description: "Kind of the referent. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+				Type:        spec.StringOrArray{"string"},
 			}
 
 			if existing, exists := crds[gvk.GroupVersion()]; exists {
@@ -187,9 +180,7 @@ func (k *localCRDsClient) Paths() (map[string]openapi.GroupVersion, error) {
 	res := map[string]openapi.GroupVersion{}
 	for k, v := range crds {
 		// Inject metadata definitions into each group-version document
-		for defName, def := range metadataSchemas {
-			v.Components.Schemas[defName] = def
-		}
+		maps.Copy(v.Components.Schemas, metadataSchemas)
 		res[fmt.Sprintf("apis/%s/%s", k.Group, k.Version)] = groupversion.NewForOpenAPI(v)
 	}
 	return res, nil

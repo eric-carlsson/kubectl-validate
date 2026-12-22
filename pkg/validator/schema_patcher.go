@@ -76,18 +76,12 @@ var schemaPatches []SchemaPatch = []SchemaPatch{
 
 			// Change format to "", and add new `$and: {$or: [{format: "byte"}, {maxLength: 0}]}
 			s.AllOf = append(s.AllOf, spec.Schema{
-				SchemaProps: spec.SchemaProps{
-					AnyOf: []spec.Schema{
-						{
-							SchemaProps: spec.SchemaProps{
-								Format: s.Format,
-							},
-						},
-						{
-							SchemaProps: spec.SchemaProps{
-								MaxLength: &zero,
-							},
-						},
+				AnyOf: []spec.Schema{
+					{
+						Format: s.Format,
+					},
+					{
+						MaxLength: &zero,
 					},
 				},
 			})
@@ -110,10 +104,8 @@ var schemaPatches []SchemaPatch = []SchemaPatch{
 		Description:         "Int Or String definition is ignored on apiserver and replaced with x-kubernetes-int-or-string",
 		Transformer: utils.PostorderVisitor(func(ctx utils.VisitingContext, s *spec.Schema) *spec.Schema {
 			return &spec.Schema{
-				VendorExtensible: spec.VendorExtensible{
-					Extensions: spec.Extensions{
-						"x-kubernetes-int-or-string": true,
-					},
+				Extensions: spec.Extensions{
+					"x-kubernetes-int-or-string": true,
 				},
 			}
 		}),

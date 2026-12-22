@@ -31,7 +31,7 @@ func SplitYamlDocuments(fileBytes Document) ([]Document, error) {
 // Returns true for comment-only single documents, and strings with multiple documents
 // where all docs are comment-only.
 func IsEmptyYamlDocument(document Document) bool {
-	for _, line := range strings.Split(string(document), "\n") {
+	for line := range strings.SplitSeq(string(document), "\n") {
 		line := strings.TrimSpace(line)
 		if line != "" && !strings.HasPrefix(line, "#") && line != "---" {
 			return false

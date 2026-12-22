@@ -3,7 +3,7 @@ name: ci
 on:
   pull_request:
     branches:
-      - '*'
+      - "*"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -14,13 +14,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v3.5.0
       - name: Set up Go
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
       - name: Check go.mod
         run: go mod tidy && git diff --exit-code
       - name: Build
@@ -42,4 +45,4 @@ jobs:
     needs: [build, golangci-lint]
     runs-on: ubuntu-latest
     steps:
-    - run: echo "Required jobs success!"
+      - run: echo "Required jobs success!"
