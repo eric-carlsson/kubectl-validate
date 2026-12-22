@@ -92,9 +92,6 @@ type joinedErrors interface {
 }
 
 func errorToStatus(err error) metav1.Status {
-	var statusErr *k8serrors.StatusError
-	var fieldError *field.Error
-	var errorList utilerrors.Aggregate
 	var errorList2 joinedErrors
 	if errors.As(err, &errorList2) {
 		errs := errorList2.Unwrap()
@@ -106,12 +103,10 @@ func errorToStatus(err error) metav1.Status {
 		var yamlErrors []metav1.StatusCause
 
 		for _, e := range errs {
-			var fieldError *field.Error
-			var yamlError *yamlv2.TypeError
 
-			if errors.As(e, &fieldError) {
+			if fieldError, ok := errors.AsType[*field.Error](e); ok {
 				fieldErrors = append(fieldErrors, fieldError)
-			} else if errors.As(e, &yamlError) {
+			} else if yamlError, ok := errors.AsType[*yamlv2.TypeError](e); ok {
 				for _, sub := range yamlError.Errors {
 					yamlErrors = append(yamlErrors, metav1.StatusCause{
 						Message: sub,
@@ -137,11 +132,11 @@ func errorToStatus(err error) metav1.Status {
 			}
 		}
 		return k8serrors.NewInvalid(schema.GroupKind{}, "", fieldErrors).ErrStatus
-	} else if errors.As(err, &statusErr) {
+	} else if statusErr, ok := errors.AsType[*k8serrors.StatusError](err); ok {
 		return statusErr.ErrStatus
-	} else if errors.As(err, &fieldError) {
+	} else if fieldError, ok := errors.AsType[*field.Error](err); ok {
 		return k8serrors.NewInvalid(schema.GroupKind{}, "", field.ErrorList{fieldError}).ErrStatus
-	} else if errors.As(err, &errorList) {
+	} else if errorList, ok := errors.AsType[utilerrors.Aggregate](err); ok {
 		errs := errorList.Errors()
 		var fieldErrs []*field.Error
 		var otherErrs []error

@@ -5,7 +5,7 @@ import (
 	"k8s.io/kube-openapi/pkg/spec3"
 )
 
-func ExtractExtensionGVKs(extensions map[string]interface{}) []schema.GroupVersionKind {
+func ExtractExtensionGVKs(extensions map[string]any) []schema.GroupVersionKind {
 	var result []schema.GroupVersionKind
 	if extensions == nil {
 		return nil
@@ -14,10 +14,10 @@ func ExtractExtensionGVKs(extensions map[string]interface{}) []schema.GroupVersi
 	if !ok {
 		return nil
 	}
-	var gvksList []interface{}
-	if list, ok := gvks.([]interface{}); ok {
+	var gvksList []any
+	if list, ok := gvks.([]any); ok {
 		gvksList = list
-	} else if obj, ok := gvks.(map[string]interface{}); ok {
+	} else if obj, ok := gvks.(map[string]any); ok {
 		gvksList = append(gvksList, obj)
 	} else {
 		return nil
@@ -35,7 +35,7 @@ func ExtractExtensionGVKs(extensions map[string]interface{}) []schema.GroupVersi
 				Version: v,
 				Kind:    k,
 			})
-		} else if anyMap, ok := specGVK.(map[string]interface{}); ok {
+		} else if anyMap, ok := specGVK.(map[string]any); ok {
 			gAny, ok1 := anyMap["group"]
 			vAny, ok2 := anyMap["version"]
 			kAny, ok3 := anyMap["kind"]

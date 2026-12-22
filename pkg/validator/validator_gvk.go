@@ -3,6 +3,7 @@ package validator
 import (
 	"encoding/json"
 
+	"k8s.io/apiextensions-api/pkg/apis/apiextensions/v1"
 	"k8s.io/apiextensions-apiserver/pkg/apis/apiextensions"
 	apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
 	"k8s.io/apiextensions-apiserver/pkg/apiserver/conversion"
@@ -64,19 +65,19 @@ func (v *validatorEntry) Decoder(gvk schema.GroupVersionKind) (runtime.Negotiate
 		return nil, err
 	}
 
-	safeConverter, _, err := cf.NewConverter(&apiextensionsv1.CustomResourceDefinition{
-		Spec: apiextensionsv1.CustomResourceDefinitionSpec{
+	safeConverter, _, err := cf.NewConverter(&v1.CustomResourceDefinition{
+		Spec: v1.CustomResourceDefinitionSpec{
 			Group: gvk.Group,
-			Names: apiextensionsv1.CustomResourceDefinitionNames{
+			Names: v1.CustomResourceDefinitionNames{
 				Kind: gvk.Kind,
 			},
-			Versions: []apiextensionsv1.CustomResourceDefinitionVersion{
+			Versions: []v1.CustomResourceDefinitionVersion{
 				{
 					Name: gvk.Version,
 				},
 			},
-			Conversion: &apiextensionsv1.CustomResourceConversion{
-				Strategy: apiextensionsv1.NoneConverter,
+			Conversion: &v1.CustomResourceConversion{
+				Strategy: v1.NoneConverter,
 			},
 		},
 	})
@@ -104,7 +105,7 @@ func (v *validatorEntry) StructuralSchema() (*structuralschema.Structural, error
 			return nil, err
 		}
 
-		propsdv1 := apiextensionsv1.JSONSchemaProps{}
+		propsdv1 := v1.JSONSchemaProps{}
 		if err := json.Unmarshal(jsonText, &propsdv1); err != nil {
 			return nil, err
 		}
@@ -129,10 +130,10 @@ type basicValidatorAdapter struct {
 	*validate.SchemaValidator
 }
 
-func (s *basicValidatorAdapter) Validate(new interface{}, options ...validation.ValidationOption) *validate.Result {
+func (s *basicValidatorAdapter) Validate(new any, options ...validation.ValidationOption) *validate.Result {
 	return s.SchemaValidator.Validate(new)
 }
 
-func (s *basicValidatorAdapter) ValidateUpdate(new, _ interface{}, options ...validation.ValidationOption) *validate.Result {
+func (s *basicValidatorAdapter) ValidateUpdate(new, _ any, options ...validation.ValidationOption) *validate.Result {
 	return s.Validate(new)
 }

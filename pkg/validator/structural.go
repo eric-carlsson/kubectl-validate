@@ -4,9 +4,10 @@ import (
 	"fmt"
 	"path"
 	"reflect"
+	"slices"
 	"strings"
 
-	apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
+	"k8s.io/apiextensions-api/pkg/apis/apiextensions/v1"
 	structuralschema "k8s.io/apiextensions-apiserver/pkg/apiserver/schema"
 	"k8s.io/kube-openapi/pkg/validation/spec"
 )
@@ -87,16 +88,16 @@ func (s structuralSchemaFactory) doDefToStructural(def string) (*structuralschem
 		return nil, err
 	}
 
-	for i := len(all) - 1; i >= 0; i-- {
-		all[i].resolve()
+	for _, a := range slices.Backward(all) {
+		a.resolve()
 	}
 
-	for i := len(all) - 1; i >= 0; i-- {
+	for _, a := range slices.Backward(all) {
 		newProps := map[string]structuralschema.Structural{}
-		for k, v := range all[i].Properties {
+		for k, v := range a.Properties {
 			newProps[k] = *v
 		}
-		all[i].Structural.Properties = newProps
+		a.Structural.Properties = newProps
 	}
 
 	for k, v := range working {
@@ -222,7 +223,6 @@ func (s structuralSchemaFactory) specToStructural(sp *spec.Schema, working map[s
 	if sp.Properties != nil {
 		res.Properties = map[string]*structuralschema.Structural{}
 		for k, v := range sp.Properties {
-			v := v
 			converted, err := s.specToStructural(&v, working, all)
 			if err != nil {
 				return nil, err
@@ -304,7 +304,7 @@ func specToValidationExtensions(sp *spec.Schema, res *structuralschema.Validatio
 		return
 	}
 
-	rules := apiextensionsv1.ValidationRules{}
+	rules := v1.ValidationRules{}
 	if err := sp.Extensions.GetObject("x-kubernetes-validations", &rules); err == nil {
 		res.XValidations = rules
 	}

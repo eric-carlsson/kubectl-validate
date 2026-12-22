@@ -25,14 +25,14 @@ func TestValidatorFactory_TestPatcher(t *testing.T) {
 			file:   "../../testcases/manifests/configmap.yaml",
 			client: openapiclient.NewHardcodedBuiltins("1.27"),
 			want: &unstructured.Unstructured{
-				Object: map[string]interface{}{
+				Object: map[string]any{
 					"apiVersion": "v1",
 					"kind":       "ConfigMap",
-					"metadata": map[string]interface{}{
+					"metadata": map[string]any{
 						"name":       "myapp",
-						"finalizers": []interface{}{"finalizers.compute.linkedin.com"},
+						"finalizers": []any{"finalizers.compute.linkedin.com"},
 					},
-					"data": map[string]interface{}{
+					"data": map[string]any{
 						"key": "value",
 					},
 				},
@@ -43,12 +43,12 @@ func TestValidatorFactory_TestPatcher(t *testing.T) {
 			file:   "./testdata/cronjob.yaml",
 			client: openapiclient.NewLocalCRDFiles(os.DirFS("./testdata/crds/")),
 			want: &unstructured.Unstructured{
-				Object: map[string]interface{}{
+				Object: map[string]any{
 					"apiVersion": "batch.tutorial.kubebuilder.io/v1",
 					"kind":       "CronJob",
-					"metadata": map[string]interface{}{
+					"metadata": map[string]any{
 						"name": "cronjob-sample",
-						"labels": map[string]interface{}{
+						"labels": map[string]any{
 							"app.kubernetes.io/name":       "cronjob",
 							"app.kubernetes.io/instance":   "cronjob-sample",
 							"app.kubernetes.io/part-of":    "project",
@@ -56,20 +56,20 @@ func TestValidatorFactory_TestPatcher(t *testing.T) {
 							"app.kubernetes.io/created-by": "project",
 						},
 					},
-					"spec": map[string]interface{}{
+					"spec": map[string]any{
 						"schedule":                "*/1 * * * *",
 						"startingDeadlineSeconds": int64(60),
 						"concurrencyPolicy":       "Allow",
-						"jobTemplate": map[string]interface{}{
-							"spec": map[string]interface{}{
-								"template": map[string]interface{}{
-									"spec": map[string]interface{}{
+						"jobTemplate": map[string]any{
+							"spec": map[string]any{
+								"template": map[string]any{
+									"spec": map[string]any{
 										"restartPolicy": "OnFailure",
-										"containers": []interface{}{
-											map[string]interface{}{
+										"containers": []any{
+											map[string]any{
 												"name":  "hello",
 												"image": "busybox",
-												"args": []interface{}{
+												"args": []any{
 													"/bin/sh",
 													"-c",
 													"date; echo Hello from the Kubernetes cluster",

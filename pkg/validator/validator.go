@@ -5,11 +5,11 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"path"
 	"sort"
 	"strings"
 
-	"golang.org/x/exp/maps"
 	"k8s.io/apiextensions-apiserver/pkg/apis/apiextensions"
 	"k8s.io/apiextensions-apiserver/pkg/registry/customresource"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -92,7 +92,10 @@ func (s *Validator) Validate(obj *unstructured.Unstructured) error {
 		return errors.New("passed object cannot be nil")
 	}
 	// shallow copy input object, this method can modify apiVersion, kind, or metadata
-	obj = &unstructured.Unstructured{Object: maps.Clone(obj.UnstructuredContent())}
+	content := obj.UnstructuredContent()
+	clonedObject := make(map[string]any, len(content))
+	maps.Copy(clonedObject, content)
+	obj = &unstructured.Unstructured{Object: clonedObject}
 	// deep copy metadata object
 	obj.Object["metadata"] = runtime.DeepCopyJSONValue(obj.Object["metadata"])
 	gvk := obj.GroupVersionKind()
